@@ -1,8 +1,9 @@
 """Command-line entry point: ``python -m sheafnma``.
 
 Runs a SheafNMA analysis on a contrast-format CSV (or a bundled worked
-example) with pure NumPy/SciPy — no R required. Prints the Global
-Inconsistency Index, the design-by-treatment chi-squared, the top per-edge
+example) with pure NumPy/SciPy — no R required. Prints the GII (the
+common-effect total Q, not an inconsistency index), the design-by-treatment
+(between-designs) Q, the top per-edge
 residuals, and (optionally) a permutation p-value for the GII.
 
 Examples
@@ -73,6 +74,10 @@ def analyze(network: dict, threshold: float, permute: int, seed: int) -> dict:
         "n_treatments": len(network["nodes"]),
         "n_edges": len(network["edges"]),
         "gii": g,
+        "total_q": g,
+        "total_q_df": len(network["edges"]) - (len(network["nodes"]) - 1),
+        "gii_is": "common-effect total Cochran's Q (within-design heterogeneity + between-design inconsistency); "
+                  "not an inconsistency index",
         "design_by_treatment": dbt,
         "n_bucher_loops": len(bucher),
         "edge_threshold": threshold,
@@ -90,9 +95,10 @@ def _print_human(res: dict) -> None:
     print(f"SheafNMA v{__version__}")
     print(f"  treatments={res['n_treatments']}  edges={res['n_edges']}  "
           f"loops={res['n_bucher_loops']}")
-    print(f"  GII (Global Inconsistency Index) = {res['gii']:.6g}")
+    print(f"  GII = common-effect total Q (heterogeneity, not an inconsistency index) = {res['total_q']:.6g} "
+          f"df={res['total_q_df']}")
     dbt = res["design_by_treatment"]
-    print(f"  design-by-treatment chi2={dbt['chi2']:.4g} "
+    print(f"  design-by-treatment Q (between designs) = {dbt['chi2']:.4g} "
           f"df={dbt['df']} p={dbt['p_value']:.4g}")
     if "gii_permutation" in res:
         pt = res["gii_permutation"]

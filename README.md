@@ -6,7 +6,15 @@ Cellular-sheaf inconsistency localization for network meta-analysis.
 
 ## What it does
 
-SheafNMA treats treatment contrasts as graph sections, builds a precision-weighted coboundary operator `F` and sheaf Laplacian `L = FᵀF`, then reports the **Global Inconsistency Index** (`GII = Σ r²`) alongside **per-edge residuals** `r_e` that localize inconsistency to specific treatment comparisons. One algebraic object yields both the global statistic and per-edge diagnostics — complementing node-splitting under a unified framework.
+SheafNMA treats treatment contrasts as graph sections, builds a precision-weighted coboundary operator `F` and sheaf Laplacian `L = FᵀF`, then reports `GII = Σ r²` (the common-effect total Cochran's Q of the network: a total heterogeneity statistic, not an inconsistency index; see Corrections) alongside **per-edge residuals** `r_e` that localize inconsistency to specific treatment comparisons. One algebraic object yields both the global statistic and per-edge diagnostics — complementing node-splitting under a unified framework.
+
+## Corrections ([B4], December 2026)
+
+- `gii()` equals netmeta's common-effect total Q on two-arm networks. It contains within-design heterogeneity, so it is not an inconsistency index; v0.2 called it the "Global Inconsistency Index".
+- `design_by_treatment_chi2()` is now netmeta's between-designs Q (`decomp.design`), df = designs - (treatments - 1), df 0 and no p-value for a loop-free network. The v0.2 statistic summed squared Bucher z over a cycle basis built by iterating a set of strings, so it depended on `PYTHONHASHSEED` (Senn2013: 6.147, 3.270 or 7.619). The v0.2 headline below, "failed to reject in all 13", relied on it and is not supported.
+- Multi-arm studies (a study label on more than one row) are refused by the package and the page: their rows are correlated and this engine treats rows as independent.
+- The page refuses rows with SE <= 0 and disconnected networks (it used to drop the rows / return numbers), reads quoted CSV fields, reports Q between designs with df, and labels its built-in example as synthetic.
+- Reference values: `tests/r_reference/netmeta_reference.R` (R 4.6.0, netmeta 3.6.1).
 
 ## v0.2 headline
 
@@ -92,8 +100,8 @@ installing R:
 $ python -m sheafnma --example
 SheafNMA v0.2.0
   treatments=4  edges=6  loops=3
-  GII (Global Inconsistency Index) = 50
-  design-by-treatment chi2=66.67 df=3 p=2.209e-14
+  GII = common-effect total Q (heterogeneity, not an inconsistency index) = 50 df=3
+  design-by-treatment Q (between designs) = 50 df=3 p=7.989e-11
   per-edge residuals (threshold |r| >= 2.691):
        A vs D     r= +5.0000  <-- FLAGGED
        ...
@@ -111,7 +119,7 @@ console script.
 import sheafnma as sn
 net = sn.load_csv("contrasts.csv")
 sn.validate_network(net)                 # raises on disconnected / bad input
-g   = sn.gii(net)                        # Global Inconsistency Index
+g   = sn.gii(net)                        # common-effect total Q (not an inconsistency index)
 r   = sn.edge_residuals(net)             # per-edge residual vector
 pt  = sn.gii_permutation_test(net)       # empirical p-value for the GII
 ```
@@ -141,9 +149,9 @@ or node-splitting.
 
 | Statistic | What it tells you | Where in code |
 |---|---|---|
-| `gii(network)` | Global Inconsistency Index — sum of squared precision-weighted residuals | `sheafnma.core.gii` |
+| `gii(network)` | Common-effect total Q — sum of squared precision-weighted residuals (heterogeneity, not an inconsistency index) | `sheafnma.core.gii` |
 | `edge_residuals(network)` | Per-edge residuals `r_e = d̃_e − (F x*)_e` | `sheafnma.core.edge_residuals` |
-| `design_by_treatment_chi2` | Higgins 2012 RSM §3 global Wald χ² | `sheafnma.comparators.design_by_treatment_chi2` |
+| `design_by_treatment_chi2` | Between-designs Q of the design decomposition (Krahn 2013; netmeta `decomp.design`) | `sheafnma.comparators.design_by_treatment_chi2` |
 | `bucher_loop_closure` | Bucher 1997 per-loop direct-minus-indirect | `sheafnma.comparators.bucher_loop_closure` |
 | `run_netsplit` | Dias 2010 node-splitting via `netmeta::netsplit` | `sheafnma.r_bridge.run_netsplit` |
 | `gii_permutation_test` | Empirical reference distribution / p-value for the GII (sign-flip permutation) | `sheafnma.inference.gii_permutation_test` |
