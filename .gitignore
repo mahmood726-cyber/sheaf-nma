@@ -15,3 +15,8 @@ __pycache__/
 
 # Analysis results
 analysis/results/
+
+# Playwright (tests/playwright)
+tests/playwright/node_modules/
+tests/playwright/test-results/
+tests/playwright/playwright-report/
