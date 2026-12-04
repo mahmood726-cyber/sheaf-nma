@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import numpy as np
 
+from .validate import check_no_multiarm
+
 
 def build_coboundary(network: dict) -> np.ndarray:
     """Coboundary map F: edges x nodes with precision-weighted signed entries.
@@ -60,7 +62,11 @@ def _precision_weighted_data(network: dict) -> np.ndarray:
 
 
 def edge_residuals(network: dict) -> np.ndarray:
-    """Per-edge residuals r_e = d_e - (Fx)_e where x is the WLS node-estimate."""
+    """Per-edge residuals r_e = d_e - (Fx)_e where x is the WLS node-estimate.
+
+    Refuses multi-arm studies (correlated rows), see ``validate.check_no_multiarm``.
+    """
+    check_no_multiarm(network)
     F = build_coboundary(network)
     d = _precision_weighted_data(network)
     x = _solve_node_estimates(F, d)
@@ -68,6 +74,12 @@ def edge_residuals(network: dict) -> np.ndarray:
 
 
 def gii(network: dict) -> float:
-    """Global Inconsistency Index = sum of squared edge residuals."""
+    """GII = sum of squared standardised edge residuals of the common-effect network fit.
+
+    This is Cochran's total Q of the network (netmeta ``$Q``, df = rows - (treatments - 1)) when every row is a
+    two-arm study. It contains within-design heterogeneity as well as between-design inconsistency, so it is a total
+    heterogeneity statistic, not an inconsistency index; the name "Global Inconsistency Index" used in v0.2 was
+    misleading. For the design-by-treatment (between-designs) Q use ``comparators.design_by_treatment_chi2``.
+    """
     r = edge_residuals(network)
     return float(np.sum(r ** 2))

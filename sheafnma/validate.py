@@ -77,6 +77,29 @@ def connected_components(network: dict) -> list[list[str]]:
     return sorted(components, key=lambda c: c[0] if c else "")
 
 
+def check_no_multiarm(network: dict) -> None:
+    """Refuse a network in which one study contributes more than one contrast row.
+
+    Rows from one multi-arm study share an arm and are correlated; the sheaf construction treats every row as an
+    independent observation, so GII and the residuals would be silently wrong (netmeta adjusts the weights; Rucker 2012).
+    Until a covariance-aware construction exists, such networks are refused rather than analysed.
+    """
+    seen: dict = {}
+    for e in network.get("edges", []):
+        s = e.get("study")
+        if s is None:
+            continue
+        seen[s] = seen.get(s, 0) + 1
+    multi = sorted(str(s) for s, k in seen.items() if k > 1)
+    if multi:
+        shown = ", ".join(multi[:5]) + (" ..." if len(multi) > 5 else "")
+        raise NetworkValidationError(
+            f"{len(multi)} multi-arm stud{'y' if len(multi) == 1 else 'ies'} (more than one contrast row per study: {shown}); "
+            f"SheafNMA v0.2 treats rows as independent and does not model the within-study covariance, so these networks "
+            f"are refused. Give each two-arm study a unique study label."
+        )
+
+
 def is_connected(network: dict) -> bool:
     """True iff every treatment sits in a single connected component."""
     return len(connected_components(network)) <= 1
@@ -90,6 +113,7 @@ def validate_network(network: dict, *, require_connected: bool = True) -> dict:
          required keys with numeric, finite ``effect`` and strictly-positive,
          finite ``se``;
       2. no self-loops (``treat1 == treat2``);
+      2b. no multi-arm study (a study label on more than one row), see ``check_no_multiarm``;
       3. connectivity (only when ``require_connected``): a disconnected network
          has a singular sheaf Laplacian and no well-defined GII.
 
@@ -129,6 +153,8 @@ def validate_network(network: dict, *, require_connected: bool = True) -> dict:
                 f"edge {i} has non-positive or non-finite se {se!r}; "
                 f"standard errors must be > 0"
             )
+
+    check_no_multiarm(network)
 
     if require_connected:
         comps = connected_components(network)

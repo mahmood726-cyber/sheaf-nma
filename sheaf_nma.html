@@ -455,7 +455,7 @@ body.dark .badge-blue { background: #1e3a5f; color: #bfdbfe; }
         <h2>Dataset Selection</h2>
         <label for="datasetSelect">Choose dataset</label>
         <select id="datasetSelect" onchange="onDatasetChange()">
-          <option value="smoking">Smoking Cessation (Hasselblad 1998) - 24 studies, 4 treatments</option>
+          <option value="smoking">Illustrative 4-treatment network (synthetic values, not a published dataset) - 24 two-arm studies</option>
           <option value="simulated">Simulated (5 treatments, 2 inconsistent) - seed=42</option>
           <option value="custom">Custom CSV</option>
         </select>
@@ -519,7 +519,7 @@ body.dark .badge-blue { background: #1e3a5f; color: #bfdbfe; }
   <!-- Spectrum Tab -->
   <div id="tab-spectrum" class="tab-panel" role="tabpanel">
     <div id="giiDisplay" class="gii-display" style="display:none;">
-      <div>Global Inconsistency Index</div>
+      <div>GII = Q / df (Q between designs, common effect)</div>
       <div class="gii-value" id="giiValue">--</div>
       <div id="giiAnnotation" class="text-muted mt-8"></div>
     </div>
@@ -879,9 +879,11 @@ function eigenSymmetric(A) {
 
 // ===== DATASETS =====
 
-/** Smoking cessation dataset — Hasselblad 1998 (log OR scale).
+/** Illustrative 4-treatment network with synthetic values, themed on smoking cessation.
+ *  NOT the Hasselblad 1998 data (netmeta::smokingcessation has 24 studies including two three-arm studies,
+ *  i.e. 28 contrasts, and different values); the option label says so.
  *  Treatments: A = No contact, B = Self-help, C = Individual counselling, D = Group counselling.
- *  24 studies comparing pairs of treatments. */
+ *  24 synthetic two-arm studies comparing pairs of treatments. */
 function getSmokingData() {
   return [
     // A vs B (no contact vs self-help) — 9 studies
@@ -958,15 +960,46 @@ function getSimulatedData() {
 
 // ===== CSV PARSER =====
 
+/** Split one CSV/TSV line into fields, honouring double-quoted fields (RFC 4180):
+ *  a delimiter inside quotes is data, and "" inside quotes is a literal quote.
+ *  An unquoted field wrapped in single quotes ('x') is unwrapped, as before. */
+function splitCSVLine(line, delim) {
+  const out = [];
+  let cur = '', inQ = false, quoted = false;
+  const push = () => {
+    let v = quoted ? cur : cur.trim();
+    if (!quoted && /^'.*'$/.test(v)) v = v.slice(1, -1);
+    out.push(v); cur = ''; quoted = false;
+  };
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (inQ) {
+      if (ch === '"') {
+        if (line[i + 1] === '"') { cur += '"'; i++; } else { inQ = false; }
+      } else {
+        cur += ch;
+      }
+    } else if (ch === '"' && cur.trim() === '') {
+      inQ = true; quoted = true; cur = '';
+    } else if (ch === delim) {
+      push();
+    } else if (!(quoted && /\s/.test(ch))) {
+      cur += ch;
+    }
+  }
+  push();
+  return out;
+}
+
 /** Parse CSV text with columns: study, treat1, treat2, effect, se.
- *  Auto-detects column mapping from header. */
+ *  Auto-detects column mapping from header. Quoted fields may contain the delimiter. */
 function parseContrastCSV(text) {
   const lines = text.trim().split(/\r?\n/).filter(l => l.trim().length > 0);
   if (lines.length < 2) return [];
 
   // Detect delimiter
   const delim = lines[0].includes('\t') ? '\t' : ',';
-  const header = lines[0].split(delim).map(h => h.trim().toLowerCase().replace(/['"]/g, ''));
+  const header = splitCSVLine(lines[0], delim).map(h => h.trim().toLowerCase().replace(/['"]/g, ''));
 
   // Map columns
   const colMap = {};
@@ -992,12 +1025,14 @@ function parseContrastCSV(text) {
 
   const contrasts = [];
   for (let i = 1; i < lines.length; i++) {
-    const cols = lines[i].split(delim).map(c => c.trim().replace(/^['"]|['"]$/g, ''));
+    const cols = splitCSVLine(lines[i], delim);
     if (cols.length < 5) continue;
 
     const eff = parseFloat(cols[colMap.effect]);
     const se = parseFloat(cols[colMap.se]);
-    if (!isFinite(eff) || !isFinite(se) || se <= 0) continue;
+    if (!isFinite(eff) || !isFinite(se) || se <= 0) {
+      throw new Error(`Row ${i + 1}: effect must be finite and se > 0 (got effect=${cols[colMap.effect]}, se=${cols[colMap.se]})`);
+    }
 
     contrasts.push({
       study: cols[colMap.study],
@@ -1019,6 +1054,14 @@ function buildNetwork(contrasts) {
   const nodeSet = new Set();
   contrasts.forEach(c => { nodeSet.add(c.treat1); nodeSet.add(c.treat2); });
   const nodes = Array.from(nodeSet).sort();
+
+  // Refuse multi-arm studies: their contrast rows share an arm and are correlated, which pair pooling ignores
+  const perStudy = new Map();
+  contrasts.forEach(c => perStudy.set(c.study, (perStudy.get(c.study) || 0) + 1));
+  const multi = [...perStudy].filter(([, k]) => k > 1).map(([s]) => s);
+  if (multi.length > 0) {
+    throw new Error(`Multi-arm studies are not supported (more than one row for: ${multi.slice(0, 5).join(', ')}${multi.length > 5 ? ' ...' : ''}); give each two-arm study a unique label.`);
+  }
 
   // Group contrasts by edge (canonical: alphabetically first treatment first)
   const edgeMap = new Map();
@@ -1067,7 +1110,7 @@ function buildNetwork(contrasts) {
  *  - Solves for node estimates (reference node fixed at 0)
  *  - Computes edge residuals and inconsistency scores
  *  - Eigendecomposition for spectral analysis
- *  - Global Inconsistency Index (GII)
+ *  - Q between designs (pairs pooled, common effect) and GII = Q / df
  */
 function sheafAnalysis(network) {
   const { nodes, edges } = network;
@@ -1125,6 +1168,9 @@ function sheafAnalysis(network) {
     for (let i = 0; i < nRed; i++) bRed[i] = Ftd[i+1];
 
     const xRed = matSolve(Lred, bRed);
+    if (!xRed) {
+      throw new Error('The network is disconnected or degenerate (reduced sheaf Laplacian is singular); analyse each connected component separately.');
+    }
     nodeEstimates = new Float64Array(n);
     nodeEstimates[0] = 0;
     if (xRed) {
@@ -1164,7 +1210,11 @@ function sheafAnalysis(network) {
   });
   const eigen = eigenSymmetric(Larr);
 
-  // --- Global Inconsistency Index (GII) ---
+  // --- Q and GII ---
+  // Rows are pooled by treatment pair in buildNetwork and multi-arm studies are refused there, so each edge is one
+  // design and Q = sum of squared residuals is the common-effect between-designs Q of the design decomposition
+  // (Krahn et al. 2013; netmeta::decomp.design "Between designs"), df = designs - (treatments - 1).
+  // "GII" (kept for compatibility) is Q / df, a ratio, not a separate index.
   // GII = total weighted residual sum of squares / degrees of freedom
   // df = m - (n-1) = number of independent loops
   // This is a Q-like statistic: 0 for perfectly consistent, >0 for inconsistent
@@ -1186,6 +1236,8 @@ function sheafAnalysis(network) {
     eigenvalues: Array.from(eigen.values),
     eigenvectors: eigen.vectors.map(v => Array.from(v)),
     gii,
+    q: totalResidSS,
+    qDf: dfIncons,
     coboundary: F,
     dataVector: Array.from(d)
   };
@@ -1226,7 +1278,8 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function contrastsToCSV(contrasts) {
   let csv = 'study,treat1,treat2,effect,se\n';
   contrasts.forEach(c => {
-    csv += `${c.study},${c.treat1},${c.treat2},${c.effect},${c.se}\n`;
+    const q = v => { const t = String(v); return /[",\r\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+    csv += `${q(c.study)},${q(c.treat1)},${q(c.treat2)},${c.effect},${c.se}\n`;
   });
   return csv;
 }
@@ -1321,7 +1374,7 @@ function renderNetworkSummary() {
   html += `<div><strong>Edges:</strong> ${net.edges.length}</div>`;
   html += `<div><strong>Total studies:</strong> ${currentData.length}</div>`;
   html += '</div>';
-  html += `<div class="mt-8"><strong>Global Inconsistency Index (GII):</strong> <span class="${res.gii < 0.5 ? 'text-green' : (res.gii < 2 ? 'text-orange' : 'text-red')}">${res.gii.toFixed(4)}</span></div>`;
+  html += `<div class="mt-8"><strong>Q between designs (common effect):</strong> ${res.q.toFixed(4)} on ${res.qDf} df; <strong>GII = Q / df:</strong> <span class="${res.gii < 0.5 ? 'text-green' : (res.gii < 2 ? 'text-orange' : 'text-red')}">${res.gii.toFixed(4)}</span></div>`;
 
   el.innerHTML = html;
 
@@ -1711,7 +1764,7 @@ function renderSpectrum() {
   giiVal.textContent = res.gii.toFixed(4);
   giiVal.style.color = giiColor;
   document.getElementById('giiAnnotation').textContent =
-    `The sheaf Laplacian has ${nNonZero} non-zero eigenvalue${nNonZero !== 1 ? 's' : ''}, indicating ${nNonZero} independent inconsistency mode${nNonZero !== 1 ? 's' : ''}.`;
+    `The sheaf Laplacian has ${nNonZero} non-zero eigenvalue${nNonZero !== 1 ? 's' : ''} (treatments minus one for a connected network); the eigenvalues describe the precision structure of the network, not inconsistency. Q between designs = ${res.q.toFixed(4)} on ${res.qDf} df.`;
 
   // --- Scree Plot ---
   renderScreePlot();
@@ -1725,7 +1778,7 @@ function renderSpectrum() {
   html += `<p><strong>Smallest non-zero (algebraic connectivity):</strong> ${eigenvalues.find(v => v > 1e-8)?.toFixed(6) ?? 'N/A'}</p>`;
   html += `<p><strong>Largest:</strong> ${eigenvalues[n-1].toFixed(6)}</p>`;
   html += `<p><strong>GII:</strong> <span class="${res.gii < 0.5 ? 'text-green' : (res.gii < 2 ? 'text-orange' : 'text-red')}">${res.gii.toFixed(6)}</span></p>`;
-  html += '<p class="text-muted mt-8">Low GII indicates the network is globally consistent. High GII suggests systematic inconsistency in treatment effect estimates.</p>';
+  html += '<p class="text-muted mt-8">GII = Q / df, where Q is the common-effect between-designs Q (the design-by-treatment Q for two-arm studies). Compare Q with a chi-squared distribution on df degrees of freedom; Q has low power with few designs, and a small Q does not show consistency.</p>';
   html += '</div>';
   summaryEl.innerHTML = html;
 
@@ -2074,7 +2127,7 @@ function exportRCode() {
   r += 'ns <- netsplit(nma)\n';
   r += 'print(ns)\n\n';
   r += '# === SheafNMA Results (browser engine) ===\n';
-  r += '# Global Inconsistency Index: ' + res.gii.toFixed(6) + '\n';
+  r += '# Page: Q between designs = ' + res.q.toFixed(6) + ' on ' + res.qDf + ' df; GII = Q/df = ' + res.gii.toFixed(6) + '\n';
   r += '# Edge scores:\n';
   res.edges.forEach((e, i) => {
     r += '#   ' + e.treat1 + '-' + e.treat2 + ': ' + res.normalizedScores[i].toFixed(1) + '%\n';

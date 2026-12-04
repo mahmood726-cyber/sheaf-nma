@@ -113,19 +113,37 @@ def bucher_loop_closure(network: dict) -> list[dict]:
 
 
 def design_by_treatment_chi2(network: dict) -> dict:
-    """Higgins 2012 §3.2 global Wald χ² for design-by-treatment interaction.
+    """Common-effect design-by-treatment inconsistency test = between-designs Q of the design decomposition of Cochran's Q
+    (Krahn, Binder & Konig 2013; netmeta::decomp.design "Between designs").
 
-    df = (number of designs) − (number of treatments) + 1.
-    Test statistic: sum of squared standardized Bucher loop closures, summed
-    over the fundamental cycle basis. This is the loop-based realisation of
-    the DBT test (equivalent to the full Wald-χ² form for single-D stalks).
+    For two-arm studies: rows are inverse-variance pooled within design (design = the row's ``design`` label, else the
+    treatment pair), and Q_between is the weighted residual sum of squares of the network fitted to the design means.
+    df = (number of designs) - (number of treatments - 1); a loop-free network has df = 0 and no p-value (NaN).
+    Multi-arm studies are refused (see ``validate.check_no_multiarm``).
+
+    The previous version summed squared Bucher z over a cycle basis, ignoring the correlation between loops that share
+    edges, and floored df at 1; it did not equal the between-designs Q on networks with more than one loop.
     """
-    loops = bucher_loop_closure(network)
-    chi2 = float(sum((r["z"]) ** 2 for r in loops))
-    designs = {e.get("design") or tuple(sorted([e["treat1"], e["treat2"]]))
-               for e in network["edges"]}
+    from .core import gii
+    from .validate import check_no_multiarm
+    check_no_multiarm(network)
+    designs: dict = defaultdict(list)
+    for e in network["edges"]:
+        pair = tuple(sorted([e["treat1"], e["treat2"]]))
+        label = e.get("design") or pair
+        sign = 1.0 if (e["treat1"], e["treat2"]) == pair else -1.0
+        designs[label].append((pair, sign * e["effect"], e["se"]))
+    edges = []
+    for label, rows in designs.items():
+        pairs = {r[0] for r in rows}
+        if len(pairs) != 1:
+            raise ValueError(f"design {label!r} spans more than one treatment pair; multi-arm designs are not supported")
+        w = np.array([1.0 / r[2] ** 2 for r in rows]); y = np.array([r[1] for r in rows])
+        pair = rows[0][0]
+        edges.append({"study": str(label), "treat1": pair[0], "treat2": pair[1],
+                      "effect": float((w * y).sum() / w.sum()), "se": float(w.sum() ** -0.5)})
+    chi2 = float(gii({"nodes": list(network["nodes"]), "edges": edges}))
     n_designs = len(designs)
-    n_treatments = len(network["nodes"])
-    df = max(1, n_designs - n_treatments + 1)
-    p = float(1.0 - sp_stats.chi2.cdf(chi2, df=df))
+    df = n_designs - (len(network["nodes"]) - 1)
+    p = float(sp_stats.chi2.sf(chi2, df)) if df > 0 else float("nan")
     return {"chi2": chi2, "df": df, "p_value": p, "n_designs": n_designs}
