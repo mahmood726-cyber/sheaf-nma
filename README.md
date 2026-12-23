@@ -23,9 +23,13 @@ Simulating perfectly consistent data on the 12 designs (4000 runs each, each net
 
 The v0.2 residuals are per study with no tau-squared, so heterogeneity alone can produce them.
 
+**In 345 published networks** ([analysis/large_corpus](analysis/large_corpus/)), the v0.2 rule flagged 126 of 254 with
+closed loops (118.0 expected by chance) and 25 of 91 without loops, where inconsistency cannot be assessed. The corrected
+local test flagged 17 of 254 (5.8 expected), so some inconsistency is probably real, but it is much rarer than v0.2 implied.
+
 Other points:
 - `design_by_treatment_chi2()` adds overlapping loops as if independent and is not the design-by-treatment test
-  (Baker2009: 4.26 on 9 df; netmeta 17.66 on 12 df). The common-effect test does reject in Senn2013 (p = 0.002)
+  (Baker2009: 4.26 on 9 df in one run; netmeta 17.66 on 12 df). Its value can change between Python runs. The common-effect test does reject in Senn2013 (p = 0.002)
   and smokingcessation (p = 0.033); with random effects it rejects in none.
 - Not flagged is not the same as consistent. Power is low in small networks, and near zero in Franchini2012 and Woods2010.
 - Worst false-alarm rate in a single network: 5.3% (local), 7.8% (global), both Stowe2010.
@@ -72,7 +76,7 @@ analysis/                   orchestrators (results CSVs gitignored)
 └── generate_figures_v2.py  paper figures
 
 paper/
-├── sheafnma_v2.md          ~3500-word RSM-format manuscript (1190 words drafted; [TODO] prose blocks)
+├── sheafnma_v2.md          corrected manuscript draft (345 networks); not yet verified by the author
 ├── methods_note.md         156-word / 7-sentence E156 body for #153
 └── figures/                fig_power_grid.png, fig_corpus_agreement.png, fig_gii_forest.png
 

@@ -54,6 +54,11 @@ def _studies(network: dict) -> tuple[list[dict], list[str]]:
             if np.any(v < -1e-9) or np.max(np.abs(A @ v - b)) > 1e-3 * b.max():
                 raise ValueError(f"study {name!r}: contrast variances do not fit any set of arm variances")
             cov = np.diag(v[1:]) + v[0]
+            full = np.concatenate([[0.0], y])
+            gap = max(abs(eff[(arms[i], arms[j])] - (full[j] - full[i])) / np.sqrt(var[(arms[i], arms[j])])
+                      for i, j in pairs)
+            if gap > 0.1:
+                raise ValueError(f"study {name!r}: contrasts do not add up (off by {gap:.2g} standard errors)")
         studies.append({"name": name, "arms": tuple(arms), "y": y, "cov": cov})
     return studies, excluded
 
@@ -106,8 +111,6 @@ class _Model:
                 self.contrasts.append((d, d[i], d[j]))
                 rows.append(c)
         self.C = np.array(rows)
-        r = self.C @ (np.eye(self.D) - self.X @ np.linalg.pinv(self.X))
-        self.testable = np.linalg.norm(r, axis=1) > 1e-8  # not on a bridge
 
     @staticmethod
     def _proj(W, A):
@@ -135,12 +138,18 @@ class _Model:
                 "r": r, "cov_r": V - self.X @ cov_b @ self.X.T}
 
     def local(self, fit: dict) -> tuple[np.ndarray, np.ndarray, int]:
-        """z for each testable design contrast, its residual SE, number of distinct tests."""
-        C = self.C[self.testable]
-        cov = C @ fit["cov_r"] @ C.T
-        se = np.sqrt(np.diag(cov))
-        same = np.abs(cov / np.outer(se, se)) > 1 - 1e-7
-        return C @ fit["r"] / se, se, len(set(same.argmax(axis=1).tolist()))
+        """z for each testable contrast, mask of testable contrasts, number of distinct tests.
+
+        A contrast is testable if its residual variance is more than rounding error. That is
+        judged in each fit: it is zero on a bridge, but in a multi-arm design it also depends
+        on the weights, so no unweighted (baseline-dependent) rule is right.
+        """
+        cov = self.C @ fit["cov_r"] @ self.C.T
+        var = np.diag(cov)
+        ok = var > 1e-6 * np.einsum("ij,jk,ik->i", self.C, fit["V"], self.C)
+        se = np.sqrt(var[ok])
+        same = np.abs(cov[np.ix_(ok, ok)] / np.outer(se, se)) > 1 - 1e-7
+        return self.C[ok] @ fit["r"] / se, ok, len(set(same.argmax(axis=1).tolist()))
 
     def tests(self, y: np.ndarray, local_tau2: str = "within") -> dict:
         if local_tau2 not in ("within", "consistency"):
@@ -156,15 +165,15 @@ class _Model:
                        p_chi2=float(sp_stats.chi2.sf(f["q_inc"], self.df_inc)),
                        p_global=float(sp_stats.f.sf(f["q_inc"] / self.df_inc / scale, self.df_inc, self.df_het)))
         if local_tau2 == "within" and self.df_het > 0:
-            z, _, m = self.local(f)
+            z, ok, m = self.local(f)
             z = z / np.sqrt(scale)
             p = 2 * sp_stats.t.sf(np.abs(z), self.df_het)
             out["local_method"] = "within"
         else:  # no replicated design: within-design tau^2 cannot be estimated
-            z, _, m = self.local(self.fit(y, t_con))
+            z, ok, m = self.local(self.fit(y, t_con))
             p = 2 * sp_stats.norm.sf(np.abs(z))
             out["local_method"] = "consistency"
-        out.update(z=z, n_distinct=m, p=p, p_adj=np.minimum(1.0, p * m))
+        out.update(z=z, tested=ok, n_distinct=m, p=p, p_adj=np.minimum(1.0, p * m))
         return out
 
 
@@ -186,7 +195,7 @@ def adjusted_inconsistency(network: dict, alpha: float = 0.05, local_tau2: str =
            "p_global": res.get("p_global"), "local_method": res.get("local_method"),
            "n_distinct_tests": res.get("n_distinct", 0), "contrasts": []}
     if m.df_inc > 0:
-        for (d, a, b), z, p, q in zip([c for c, t in zip(m.contrasts, m.testable) if t],
+        for (d, a, b), z, p, q in zip([c for c, t in zip(m.contrasts, res["tested"]) if t],
                                       res["z"], res["p"], res["p_adj"]):
             out["contrasts"].append({"design": ":".join(d), "treat1": a, "treat2": b, "statistic": float(z),
                                      "p": float(p), "p_adjusted": float(q), "flagged": bool(q < alpha)})
