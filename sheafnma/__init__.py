@@ -14,6 +14,7 @@ from .validate import (
     connected_components,
     NetworkValidationError,
 )
+from .adjusted import adjusted_inconsistency
 from .inference import gii_permutation_test
 from .comparators import (
     design_by_treatment_chi2,
@@ -33,6 +34,7 @@ __all__ = [
     "is_connected",
     "connected_components",
     "NetworkValidationError",
+    "adjusted_inconsistency",
     "gii_permutation_test",
     "design_by_treatment_chi2",
     "bucher_loop_closure",
