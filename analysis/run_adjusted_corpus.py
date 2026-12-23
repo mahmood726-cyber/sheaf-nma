@@ -80,8 +80,10 @@ def one(job):
             y = L @ rng.standard_normal(m.N)
             for i in m.by_design[m.designs.index(d)]:
                 y[m.sl[i]] += mde[d]
-            lab = [c[0] for c, ok in zip(m.contrasts, m.testable) if ok]
-            hit += [m.tests(y, w)["p_adj"][lab.index(d)] < 0.05 for w in ("within", "consistency")]
+            for w, how in enumerate(("within", "consistency")):
+                t = m.tests(y, how)
+                p = [q for c, q in zip([c for c, ok in zip(m.contrasts, t["tested"]) if ok], t["p_adj"]) if c[0] == d]
+                hit[w] += bool(p) and p[0] < 0.05
         out["power_planted"], out["power_planted_consistency_tau2"] = hit / reps
     return out
 

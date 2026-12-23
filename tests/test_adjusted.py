@@ -93,3 +93,34 @@ def test_false_alarm_rate_with_multiarm_trials():
 def test_cli(capsys):
     assert main([str(DATA / "Senn2013.csv"), "--adjusted"]) == 0
     assert "0 contrast(s) flagged" in capsys.readouterr().out
+
+
+def test_testable_contrasts_do_not_depend_on_baseline_arm():
+    """Regression: a multi-arm design's baseline arm used to decide which contrasts were tested."""
+    rng = np.random.default_rng(4)
+    v = {}
+
+    def arms(study, treats):
+        y = {t: rng.normal(0, .3) for t in treats}
+        for t in treats:
+            v[study, t] = rng.uniform(.02, .2)
+        return [(study, a, b, y[b] - y[a], np.sqrt(v[study, a] + v[study, b]))
+                for i, a in enumerate(treats) for b in treats[i + 1:]]
+
+    rows = (arms("1", "ABC") + arms("2", "AB") + arms("3", "AB") + arms("4", "CD") + arms("5", "CD")
+            + arms("6", "ABC") + arms("7", "DE"))
+    res = []
+    for perm in ("ABCDE", "CABDE", "BCADE", "EDCBA"):
+        m = dict(zip(perm, "ABCDE"))
+        r = adjusted_inconsistency(net([(s, m[a], m[b], y, se) for s, a, b, y, se in rows]))
+        assert all(np.isfinite(c["statistic"]) for c in r["contrasts"])
+        res.append((r["n_distinct_tests"], sorted(round(c["p"], 8) for c in r["contrasts"])))
+    assert all(x == res[0] for x in res)
+    assert len(res[0][1]) == 4  # AB, and all three contrasts of ABC; CD and DE are on no loop
+
+
+def test_multiarm_effects_that_do_not_add_up_are_rejected():
+    rows = LOOP + [("8", "A", "B", 1.0, .2), ("8", "B", "C", 1.0, .2), ("8", "A", "C", 2.0, .2)]
+    adjusted_inconsistency(net(rows))
+    with pytest.raises(ValueError, match="do not add up"):
+        adjusted_inconsistency(net(rows[:-1] + [("8", "A", "C", 1.5, .2)]))

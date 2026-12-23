@@ -1,0 +1,101 @@
+status
+ok                                                                    345
+study '1': contrasts do not add up (off by 0.92 standard errors)        2
+study '85': contrast variances do not fit any set of arm variances      1
+network is disconnected                                                 1
+study '3': contrasts do not add up (off by 1 standard errors)           1
+study '12': contrasts do not add up (off by 0.16 standard errors)       1
+study '6': contrast variances do not fit any set of arm variances       1
+
+## ALL with loops
+median treatments 7.0 studies 21.0 tau>0 0.71
+v0.2 rule (est tau)          obs 126/254 (49.6%, 43.3-55.9) expected  118.0 (46.4%) 95% range 108-128 P(>=obs) 0.075
+v0.2 rule (tau 0)            obs 126/254 (49.6%, 43.3-55.9) expected   30.4 (12.0%) 95% range 21-40 P(>=obs) 8.6e-60
+corrected local              obs  17/254 (6.7%, 3.9-10.5) expected    5.8 (2.3%) 95% range 2-11 P(>=obs) 7.7e-05
+corrected global             obs  17/253 (6.7%, 4.0-10.5) expected    7.3 (2.9%) 95% range 3-13 P(>=obs) 0.00097
+usual global chi2            obs  40/253 (15.8%, 11.5-20.9) expected   25.4 (10.1%) 95% range 17-35 P(>=obs) 0.0019
+local, consistency tau2      obs  19/254 (7.5%, 4.6-11.4) expected    6.2 (2.5%) 95% range 2-11 P(>=obs) 1.5e-05
+uncorrected node-split-like  obs 100/254 (39.4%, 33.3-45.7) expected   77.5 (30.5%) 95% range 66-89 P(>=obs) 0.00014
+
+## 2000-2019
+median treatments 7.0 studies 20.0 tau>0 0.69
+v0.2 rule (est tau)          obs 102/212 (48.1%, 41.2-55.1) expected   97.1 (45.8%) 95% range 88-107 P(>=obs) 0.18
+v0.2 rule (tau 0)            obs 102/212 (48.1%, 41.2-55.1) expected   25.6 (12.1%) 95% range 17-35 P(>=obs) 2.3e-46
+corrected local              obs  13/212 (6.1%, 3.3-10.3) expected    4.7 (2.2%) 95% range 1-9 P(>=obs) 0.00096
+corrected global             obs  15/212 (7.1%, 4.0-11.4) expected    6.1 (2.9%) 95% range 2-11 P(>=obs) 0.0011
+usual global chi2            obs  31/212 (14.6%, 10.2-20.1) expected   21.1 (10.0%) 95% range 13-30 P(>=obs) 0.016
+local, consistency tau2      obs  12/212 (5.7%, 3.0-9.7) expected    5.1 (2.4%) 95% range 1-10 P(>=obs) 0.005
+uncorrected node-split-like  obs  82/212 (38.7%, 32.1-45.6) expected   63.7 (30.1%) 95% range 53-74 P(>=obs) 0.00061
+
+## 2023
+median treatments 9.0 studies 24.5 tau>0 0.79
+v0.2 rule (est tau)          obs  24/42 (57.1%, 41.0-72.3) expected   20.8 (49.6%) 95% range 17-25 P(>=obs) 0.077
+v0.2 rule (tau 0)            obs  24/42 (57.1%, 41.0-72.3) expected    4.7 (11.3%) 95% range 1-9 P(>=obs) 2e-15
+corrected local              obs   4/42 (9.5%, 2.7-22.6) expected    1.1 (2.6%) 95% range 0-3 P(>=obs) 0.02
+corrected global             obs   2/41 (4.9%, 0.6-16.5) expected    1.2 (2.9%) 95% range 0-4 P(>=obs) 0.34
+usual global chi2            obs   9/41 (22.0%, 10.6-37.6) expected    4.3 (10.5%) 95% range 1-8 P(>=obs) 0.018
+local, consistency tau2      obs   7/42 (16.7%, 7.0-31.4) expected    1.1 (2.7%) 95% range 0-3 P(>=obs) 8e-05
+uncorrected node-split-like  obs  18/42 (42.9%, 27.7-59.0) expected   13.8 (32.9%) 95% range 9-19 P(>=obs) 0.066
+
+## binary
+median treatments 7.0 studies 21.0 tau>0 0.65
+v0.2 rule (est tau)          obs  65/173 (37.6%, 30.3-45.2) expected   66.3 (38.3%) 95% range 58-75 P(>=obs) 0.66
+v0.2 rule (tau 0)            obs  65/173 (37.6%, 30.3-45.2) expected   21.1 (12.2%) 95% range 14-29 P(>=obs) 4.1e-21
+corrected local              obs  12/173 (6.9%, 3.6-11.8) expected    3.7 (2.1%) 95% range 1-8 P(>=obs) 0.00032
+corrected global             obs  12/172 (7.0%, 3.7-11.9) expected    4.6 (2.6%) 95% range 1-9 P(>=obs) 0.0019
+usual global chi2            obs  25/172 (14.5%, 9.6-20.7) expected   15.4 (9.0%) 95% range 9-23 P(>=obs) 0.0087
+local, consistency tau2      obs  12/173 (6.9%, 3.6-11.8) expected    3.6 (2.1%) 95% range 0-8 P(>=obs) 0.00025
+uncorrected node-split-like  obs  69/173 (39.9%, 32.5-47.6) expected   50.9 (29.4%) 95% range 42-60 P(>=obs) 0.00017
+
+## continuous
+median treatments 7.0 studies 21.5 tau>0 0.87
+v0.2 rule (est tau)          obs  52/62 (83.9%, 72.3-92.0) expected   45.1 (72.7%) 95% range 41-49 P(>=obs) 0.00077
+v0.2 rule (tau 0)            obs  52/62 (83.9%, 72.3-92.0) expected    7.1 (11.5%) 95% range 3-12 P(>=obs) 6.8e-47
+corrected local              obs   4/62 (6.5%, 1.8-15.7) expected    1.8 (2.8%) 95% range 0-5 P(>=obs) 0.097
+corrected global             obs   5/62 (8.1%, 2.7-17.8) expected    2.3 (3.6%) 95% range 0-5 P(>=obs) 0.073
+usual global chi2            obs  13/62 (21.0%, 11.7-33.2) expected    8.5 (13.8%) 95% range 4-14 P(>=obs) 0.068
+local, consistency tau2      obs   6/62 (9.7%, 3.6-19.9) expected    2.3 (3.7%) 95% range 0-5 P(>=obs) 0.023
+uncorrected node-split-like  obs  27/62 (43.5%, 31.0-56.7) expected   21.6 (34.9%) 95% range 16-28 P(>=obs) 0.057
+
+## contrast
+median treatments 7.0 studies 17.5 tau>0 0.72
+v0.2 rule (est tau)          obs   9/18 (50.0%, 26.0-74.0) expected    6.5 (35.9%) 95% range 4-9 P(>=obs) 0.071
+v0.2 rule (tau 0)            obs   9/18 (50.0%, 26.0-74.0) expected    2.1 (11.7%) 95% range 0-5 P(>=obs) 5e-06
+corrected local              obs   1/18 (5.6%, 0.1-27.3) expected    0.4 (2.0%) 95% range 0-2 P(>=obs) 0.3
+corrected global             obs   0/18 (0.0%, 0.0-18.5) expected    0.4 (2.5%) 95% range 0-2 P(>=obs) 1
+usual global chi2            obs   2/18 (11.1%, 1.4-34.7) expected    1.4 (7.9%) 95% range 0-4 P(>=obs) 0.43
+local, consistency tau2      obs   1/18 (5.6%, 0.1-27.3) expected    0.4 (2.0%) 95% range 0-2 P(>=obs) 0.31
+uncorrected node-split-like  obs   3/18 (16.7%, 3.6-41.4) expected    4.6 (25.3%) 95% range 2-8 P(>=obs) 0.91
+
+## NO LOOPS (inconsistency impossible)
+v0.2 rule                    obs  25/91 (27.5%, 18.6-37.8) expected   23.6 (26.0%) 95% range 18-29 P(>=obs) 0.37
+
+any corrected flag 21 both 13
+v02 vs corrected local
+ p_adj  False  True 
+v02                
+False    126      2
+True     111     15
+max fa local/global 0.13 0.132 share fa_local>.07 0.01968503937007874 0.06692913385826772
+     network        era        kind  treatments  studies  df_inc  df_het     tau  p_global   p_adj  p_adj_cons  fa_local
+118   482104  2000-2019  continuous         7.0     59.0    19.0    46.0  2.7830    0.0000  0.0000      0.0000     0.028
+60    480695  2000-2019      binary         5.0    145.0     2.0   139.0  0.0000    0.0000  0.0000      0.0000     0.028
+218   501317  2000-2019  continuous         6.0     41.0    19.0    29.0  1.5239    0.0131  0.0000      0.0000     0.046
+37    479999  2000-2019      binary        16.0     56.0    23.0    29.0  0.0901    0.0002  0.0001      0.0006     0.012
+201   501281  2000-2019      binary         9.0     35.0     7.0    23.0  0.9108    0.0142  0.0032      0.0040     0.038
+293   501435  2000-2019      binary         7.0     69.0     1.0    62.0  0.2039    0.0051  0.0051      0.0241     0.090
+294   712588  2000-2019      binary        21.0    141.0    58.0    73.0  0.4423    0.0163  0.0059      0.0024     0.046
+311  570-178       2023      binary         5.0     22.0     3.0    15.0  0.1729    0.0106  0.0097      0.0026     0.022
+317  570-204       2023      binary        21.0    115.0    46.0    69.0  0.0859    0.1113  0.0153      0.0121     0.018
+126   482258  2000-2019      binary         4.0     29.0     2.0    25.0  0.0000    0.0140  0.0197      0.1532     0.010
+265   501390  2000-2019      binary         8.0     26.0    13.0     8.0  0.1658    0.0818  0.0296      0.0705     0.092
+309  570-175       2023      binary        13.0     22.0     1.0    10.0  0.3309    0.0305  0.0305      0.0074     0.022
+89    481384  2000-2019      binary         4.0     16.0     2.0    11.0  0.0000    0.0133  0.0326      0.0424     0.008
+59    480693  2000-2019    contrast        10.0     26.0     5.0    18.0  0.0317    0.0756  0.0333      0.0075     0.016
+160   501209  2000-2019      binary        11.0     20.0     7.0     7.0  0.0000    0.0288  0.0384      0.2899     0.000
+327  570-274       2023  continuous         4.0     36.0     3.0    30.0  0.2966    0.0564  0.0458      0.0286     0.030
+202   501282  2000-2019  continuous         9.0     16.0     2.0     7.0  0.0097    0.0281  0.0491      0.4232     0.002
+106   481836  2000-2019  continuous         9.0     16.0    11.0    15.0  0.0000    0.0133  0.0507      1.0000     0.000
+28    479907  2000-2019      binary        11.0     59.0     2.0    48.0  0.1327    0.0344  0.0597      0.0860     0.024
+263   501387  2000-2019      binary         5.0     15.0     2.0    10.0  0.1500    0.0386  0.0732      0.1281     0.016
+222   501321  2000-2019  continuous         9.0     39.0    11.0    22.0  0.0537    0.0421  0.2852      0.4290     0.014
