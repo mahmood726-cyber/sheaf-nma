@@ -28,6 +28,12 @@
         - The local test first used the consistency-model tau-squared. It was changed to within-design tau-squared after simulations showed low power; both versions flag no network.
         - Corpus is 12 distinct networks: `parkinson` duplicates `Franchini2012`. The five-of-thirteen claim is withdrawn.
 
+        ## Second amendment, 23 December 2026 (post hoc)
+
+        - 345 published networks shared by Shi et al. (arXiv:2612.12982) added; see `analysis/large_corpus/README.md`.
+        - Tests and comparison were fixed before those results were seen, but not registered.
+        - Afterwards a bug in choosing testable multi-arm contrasts was fixed (no flag changed), and four networks whose multi-arm effects do not add up were excluded.
+
         ## Availability
 
         - Code: https://github.com/mahmood726-cyber/sheaf-nma.git (tag `v0.2.0`)
