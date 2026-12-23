@@ -113,12 +113,15 @@ def bucher_loop_closure(network: dict) -> list[dict]:
 
 
 def design_by_treatment_chi2(network: dict) -> dict:
-    """Higgins 2012 §3.2 global Wald χ² for design-by-treatment interaction.
+    """v0.2 approximation to the global design-by-treatment χ² (see warning).
 
     df = (number of designs) − (number of treatments) + 1.
     Test statistic: sum of squared standardized Bucher loop closures, summed
-    over the fundamental cycle basis. This is the loop-based realisation of
-    the DBT test (equivalent to the full Wald-χ² form for single-D stalks).
+    over the fundamental cycle basis.
+
+    WARNING: this is not the design-by-treatment test. Loops sharing an edge are
+    correlated, so their z² values cannot simply be added, and the result depends on
+    the spanning tree. Kept only to reproduce v0.2; use ``adjusted_inconsistency``.
     """
     loops = bucher_loop_closure(network)
     chi2 = float(sum((r["z"]) ** 2 for r in loops))

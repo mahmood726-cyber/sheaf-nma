@@ -1,5 +1,8 @@
 # Sheaf-Theoretic Consistency Analysis for Network Meta-Analysis: Localizing Inconsistency via the Sheaf Laplacian
 
+> **Superseded, 23 December 2026. Do not submit or cite.** The eigenvalues of L = FᵀF depend only on the network and the standard errors, not on the effect estimates: a perfectly consistent smoking cessation network gives exactly the same eigenvalues as the real one. They cannot count or locate sources of inconsistency. The residuals also ignore heterogeneity.
+> See `paper/sheafnma_v2.md` for the corrected analysis.
+
 **Mahmood Ahmad**^1
 
 ^1 Royal Free Hospital, London, UK

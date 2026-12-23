@@ -2,13 +2,13 @@
 
 Cellular-sheaf inconsistency localization for network meta-analysis.
 
-**Status:** v0.2.0 (shipped 2026-05-12). Real-NMA-corpus validation + simulation power study + methods paper draft.
+**Status:** v0.2.0 plus corrected tests (23 December 2026). Use `--adjusted`; see below.
 
 ## What it does
 
 SheafNMA treats treatment contrasts as graph sections, builds a precision-weighted coboundary operator `F` and sheaf Laplacian `L = FᵀF`, then reports the **Global Inconsistency Index** (`GII = Σ r²`) alongside **per-edge residuals** `r_e` that localize inconsistency to specific treatment comparisons. One algebraic object yields both the global statistic and per-edge diagnostics — complementing node-splitting under a unified framework.
 
-## Corrected tests (unreleased): the 5-of-13 result does not hold up
+## Corrected tests: the 5-of-13 result does not hold up
 
 `adjusted_inconsistency()` pools studies within designs, allows for heterogeneity and multi-arm trials, and
 corrects for the number of distinct tests. tau, Q and p match `netmeta` 3.7-0. On the same corpus it flags
@@ -21,7 +21,7 @@ Simulating perfectly consistent data on the 12 designs (4000 runs each, each net
 | v0.2 residual > 2.6912 | 4.9 of 12 | 5 |
 | Corrected | 0.3 of 12 | 0 |
 
-The v0.2 residuals are per study with no tau-squared, so heterogeneity alone produces them.
+The v0.2 residuals are per study with no tau-squared, so heterogeneity alone can produce them.
 
 Other points:
 - `design_by_treatment_chi2()` adds overlapping loops as if independent and is not the design-by-treatment test
@@ -39,7 +39,7 @@ python -m analysis.run_adjusted_corpus         # reproduce the table
 Per-network results: `analysis/inconsistency_false_alarms/results/corpus_adjusted.csv`.
 Uncorrected v0.2 output is unchanged without `--adjusted`.
 
-## v0.2 headline
+## v0.2 headline (withdrawn 23 December 2026)
 
 > Across 13 published Cochrane / textbook NMAs (R `netmeta` built-ins spanning diabetes, smoking cessation, thrombolytics, acupuncture, antimanic agents), the global design-by-treatment χ² failed to reject in all 13. **SheafNMA flagged ≥1 localized inconsistency edge in 5 of those 13 (38.5%)** at the Youden-frozen threshold of 2.6912 — networks that look globally consistent but harbor at least one localized inconsistency the global test misses.
 
@@ -197,4 +197,4 @@ MIT. See `LICENSE`.
 
 ## Citation (preferred form, pending Crossref DOI)
 
-> Ahmad, M. (2026). *Cellular-sheaf inconsistency localization in network meta-analysis: validation on 13 published NMAs* (v0.2.0). github.com/mahmood726-cyber/sheaf-nma · tag `v0.2.0`.
+> Ahmad, M. (2026). *SheafNMA* (v0.2.0; five-of-thirteen claim withdrawn December 2026). github.com/mahmood726-cyber/sheaf-nma · tag `v0.2.0`.

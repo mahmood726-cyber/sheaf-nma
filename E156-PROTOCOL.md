@@ -11,7 +11,9 @@ This repository is the source code and dashboard backing an E156 micro-paper on 
 
 ### 156-word body
 
-Can treating NMA contrasts as algebraic graph sections yield a global inconsistency statistic and per-edge localization from one object? We applied cellular-sheaf theory to thirteen published Cochrane and textbook NMAs from the R netmeta package, spanning diabetes, thrombolytics, acupuncture, and antimanic agents. The engine builds a precision-weighted coboundary operator and sheaf Laplacian, solves a weighted least-squares system, and reports the Global Inconsistency Index and per-edge residual scores. Sheaf-residual flagging identified localized inconsistency in five of thirteen NMAs where the design-by-treatment chi-squared failed to reject at 0.05, indicating 38.5 percent of apparently-consistent networks harbored at least one inconsistent edge. Across a 36-cell simulation grid with one thousand replications, Type-I error averaged zero and sensitivity reached 0.981 at planted-inconsistency magnitude 0.5. Per-edge agreement with node-splitting was 45.4 percent, reflecting a deliberately conservative Youden-optimal threshold of 2.69. Sheaf analysis emits global and local diagnostics from one algebraic object, complementing node-splitting, though single-dimensional stalks do not yet handle multi-arm covariance.
+Do cellular-sheaf residuals localize genuine inconsistency in network meta-analysis, or mainly reflect ordinary heterogeneity between studies comparing the same treatments? We re-analysed twelve distinct published networks from the R netmeta package, correcting our earlier count of thirteen, which included one dataset twice. The corrected method pools studies within designs, estimates between-study variance, models multi-arm covariance, and adjusts for multiplicity; we also simulated consistent data on each design. The original Global Inconsistency Index residual threshold flagged five networks, whereas the corrected method flagged zero of twelve (95% CI 0 to 26.5 percent). In simulated consistent networks with estimated heterogeneity, the original threshold flagged 4.9 of twelve by chance, compared with 0.3 after correction. Heterogeneity alone can explain the original flags, so our earlier claim of hidden localized inconsistency in these networks is therefore withdrawn. Absence of flags does not establish consistency, because power was low in small networks, two incomplete trials were excluded, and normality was assumed.
+
+*Corrected 23 December 2026. The earlier five-of-thirteen claim is withdrawn.*
 
 ### Submission metadata
 
@@ -55,11 +57,7 @@ Author contributions (CRediT):
 
 AI disclosure: Computational tooling (including AI-assisted coding via
   Claude Code [Anthropic]) was used to develop analysis scripts and assist
-  with data extraction. The final manuscript was human-written, reviewed,
-  and approved by the author; the submitted text is not AI-generated. All
-  quantitative claims were verified against source data; cross-validation
-  was performed where applicable. The author retains full responsibility for
-  the final content.
+  with data extraction. The corrected text of 23 December 2026 was drafted by Claude (Anthropic) from analyses Claude ran, at the author's request. It awaits the author's own verification, and must be verified before submission.
 
 Preprint: Not preprinted.
 

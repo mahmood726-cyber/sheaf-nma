@@ -1,12 +1,12 @@
 {
   "checks": {
     "analysis_rerun": "not-run",
-    "citation_cascade": "pass",
-    "claim_language": "pass",
+    "citation_cascade": "not-run",
+    "claim_language": "not-run",
     "code_runs": "pass",
     "dashboard_match": "not-run",
     "data_file_present": "pass",
-    "denominator_logic": "pass",
+    "denominator_logic": "not-run",
     "external_review": "not-run"
   },
   "evidence": {
@@ -20,5 +20,6 @@
   "tier": "bronze",
   "tier_rule": "bronze = citation_cascade != fail AND data_file_present == pass AND code_runs in (pass, not-run); silver = + dashboard_match == pass AND claim_language == pass; gold = + analysis_rerun == pass AND external_review == pass",
   "version": 1,
-  "workbook_num": 153
+  "workbook_num": 153,
+  "note": "Text replaced 2026-12-23. Text-dependent checks from 2026-05-25 applied to the old text and are reset until re-run."
 }

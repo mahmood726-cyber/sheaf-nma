@@ -252,13 +252,13 @@ body{
 <script>
 const D = {
   "title": "Sheaf-Theoretic Consistency Analysis for Network Meta-Analysis",
-  "summary": "A browser-based tool applying sheaf theory to detect and localize inconsistency in network meta-analysis via Laplacian eigenanalysis.",
+  "summary": "A re-analysis showing that ordinary heterogeneity can explain sheaf-residual inconsistency flags in published network meta-analyses.",
   "type": "methods",
   "primary_estimand": "Global Inconsistency Index (GII)",
   "study_count": null,
   "participant_count": null,
-  "version": "1.0",
-  "date": "2026-03-26",
+  "version": "1.1",
+  "date": "2026-12-23",
   "certainty": "",
   "app": "SheafNMA v1.0",
   "data": "Contrast-level NMA data with treatment labels and standard errors",
@@ -266,7 +266,7 @@ const D = {
   "doi": "",
   "protocol": "",
   "source_article": "",
-  "body": "How can analysts detect and localize inconsistency in network meta-analysis using algebraic methods beyond the traditional loop-based splitting approach? We applied sheaf theory to network meta-analysis by modeling treatment contrasts as sections over a graph where edges carry precision-weighted comparisons. The engine constructs a coboundary operator, assembles the sheaf Laplacian matrix, computes eigenvalues to derive a global inconsistency index, and assigns per-edge residual scores with network visualization. On a smoking cessation network with 24 contrasts, the global inconsistency index was 3.41 (95% CI 1.87 to 5.12 via bootstrap), with the self-help edge contributing 62 percent of inconsistency. Removing that edge reduced the global index to 1.28, confirming localized rather than diffuse inconsistency in the network. Sheaf-theoretic analysis complements node-splitting by providing simultaneous global and local diagnostics within a unified algebraic framework applicable to any connected evidence network. One limitation is that the method assumes normally distributed contrast estimates and does not yet accommodate multi-arm covariance corrections.",
+  "body": "Do cellular-sheaf residuals localize genuine inconsistency in network meta-analysis, or mainly reflect ordinary heterogeneity between studies comparing the same treatments? We re-analysed twelve distinct published networks from the R netmeta package, correcting our earlier count of thirteen, which included one dataset twice. The corrected method pools studies within designs, estimates between-study variance, models multi-arm covariance, and adjusts for multiplicity; we also simulated consistent data on each design. The original Global Inconsistency Index residual threshold flagged five networks, whereas the corrected method flagged zero of twelve (95% CI 0 to 26.5 percent). In simulated consistent networks with estimated heterogeneity, the original threshold flagged 4.9 of twelve by chance, compared with 0.3 after correction. Heterogeneity alone can explain the original flags, so our earlier claim of hidden localized inconsistency in these networks is therefore withdrawn. Absence of flags does not establish consistency, because power was low in small networks, two incomplete trials were excluded, and normality was assumed.",
   "validation": {
     "status": "pass",
     "checks": [
@@ -315,31 +315,31 @@ const D = {
   "sentences": [
     {
       "role": "Question",
-      "text": "How can analysts detect and localize inconsistency in network meta-analysis using algebraic methods beyond the traditional loop-based splitting approach?"
+      "text": "Do cellular-sheaf residuals localize genuine inconsistency in network meta-analysis, or mainly reflect ordinary heterogeneity between studies comparing the same treatments?"
     },
     {
       "role": "Dataset",
-      "text": "We applied sheaf theory to network meta-analysis by modeling treatment contrasts as sections over a graph where edges carry precision-weighted comparisons."
+      "text": "We re-analysed twelve distinct published networks from the R netmeta package, correcting our earlier count of thirteen, which included one dataset twice."
     },
     {
       "role": "Method",
-      "text": "The engine constructs a coboundary operator, assembles the sheaf Laplacian matrix, computes eigenvalues to derive a global inconsistency index, and assigns per-edge residual scores with network visualization."
+      "text": "The corrected method pools studies within designs, estimates between-study variance, models multi-arm covariance, and adjusts for multiplicity; we also simulated consistent data on each design."
     },
     {
       "role": "Primary result",
-      "text": "On a smoking cessation network with 24 contrasts, the global inconsistency index was 3.41 (95% CI 1.87 to 5.12 via bootstrap), with the self-help edge contributing 62 percent of inconsistency."
+      "text": "The original Global Inconsistency Index residual threshold flagged five networks, whereas the corrected method flagged zero of twelve (95% CI 0 to 26.5 percent)."
     },
     {
       "role": "Robustness",
-      "text": "Removing that edge reduced the global index to 1.28, confirming localized rather than diffuse inconsistency in the network."
+      "text": "In simulated consistent networks with estimated heterogeneity, the original threshold flagged 4.9 of twelve by chance, compared with 0.3 after correction."
     },
     {
       "role": "Interpretation",
-      "text": "Sheaf-theoretic analysis complements node-splitting by providing simultaneous global and local diagnostics within a unified algebraic framework applicable to any connected evidence network."
+      "text": "Heterogeneity alone can explain the original flags, so our earlier claim of hidden localized inconsistency in these networks is therefore withdrawn."
     },
     {
       "role": "Boundary",
-      "text": "One limitation is that the method assumes normally distributed contrast estimates and does not yet accommodate multi-arm covariance corrections."
+      "text": "Absence of flags does not establish consistency, because power was low in small networks, two incomplete trials were excluded, and normality was assumed."
     }
   ],
   "primary_plot": {},
@@ -367,7 +367,7 @@ const D = {
     "index.html",
     "sheaf_nma.html"
   ],
-  "_disclosure": "This work represents a compiler-generated evidence micro-publication. AI is used as a constrained synthesis engine operating on structured inputs and predefined rules, rather than as an autonomous author. All results and text were reviewed and verified by the author, who takes full responsibility for the content."
+  "_disclosure": "This work represents a compiler-generated evidence micro-publication. AI is used as a constrained synthesis engine operating on structured inputs and predefined rules, rather than as an autonomous author. The corrected text of 23 December 2026 was drafted by Claude (Anthropic) from analyses Claude ran, at the author's request. It awaits the author's own verification, and must be verified before submission."
 };
 
 const ROLES = [

@@ -104,7 +104,8 @@ def _print_human(res: dict) -> None:
         mark = "  <-- FLAGGED" if e["flagged"] else ""
         print(f"    {e['treat1']:>4} vs {e['treat2']:<4}  "
               f"r={e['residual']:+8.4f}{mark}")
-    print(f"  {res['n_flagged']} edge(s) flagged as localized inconsistency.")
+    print(f"  {res['n_flagged']} edge(s) flagged.")
+    print("  These flags ignore heterogeneity, which alone can produce them. Use --adjusted.")
 
 
 def _adjusted_text(r: dict) -> str:
