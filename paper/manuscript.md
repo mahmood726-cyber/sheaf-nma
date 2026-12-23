@@ -1,5 +1,8 @@
 # Sheaf-Theoretic Consistency Analysis for Network Meta-Analysis
 
+> **Superseded, 23 December 2026. Do not submit or cite.** The reported smoking cessation results (GII 3.41, 95% CI 1.87 to 5.12, 62% from self-help, 1.28 after removal) and simulation results (94% v 78% power, 4.8% type I error) cannot be reproduced from any code in this repository. On these data the GII is 205.5 on study contrasts or 3.59 on pooled contrasts, and the largest contributor is not self-help v no contact.
+> See `paper/sheafnma_v2.md` for the corrected analysis.
+
 **Mahmood Ahmad**
 
 Department of Cardiology, Royal Free Hospital, London, United Kingdom

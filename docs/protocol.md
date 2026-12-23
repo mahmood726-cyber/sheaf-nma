@@ -21,6 +21,13 @@
         - Comparators: Higgins (2012) DBT-χ², Bucher (1997) loop closure, Dias (2010) node-splitting via `netmeta::netsplit`.
         - Multi-arm covariance correction and higher-dimensional stalks deferred to v0.3.
 
+        ## Amendment, 23 December 2026 (post hoc)
+
+        - Made after seeing the v0.2 results, so not pre-specified.
+        - Corrected tests added: within-design tau-squared, multi-arm covariance, multiplicity (`sheafnma/adjusted.py`).
+        - The local test first used the consistency-model tau-squared. It was changed to within-design tau-squared after simulations showed low power; both versions flag no network.
+        - Corpus is 12 distinct networks: `parkinson` duplicates `Franchini2012`. The five-of-thirteen claim is withdrawn.
+
         ## Availability
 
         - Code: https://github.com/mahmood726-cyber/sheaf-nma.git (tag `v0.2.0`)

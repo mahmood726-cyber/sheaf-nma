@@ -1,5 +1,8 @@
 # Cover Letter
 
+> **Superseded, 23 December 2026. Do not submit or cite.** The eigenvalues of L = FᵀF depend only on the network and the standard errors, not on the effect estimates: a perfectly consistent smoking cessation network gives exactly the same eigenvalues as the real one. They cannot count or locate sources of inconsistency. The letter's decomposition and localization claims are therefore wrong.
+> See `paper/sheafnma_v2.md` for the corrected analysis.
+
 **To:** The Editor, *Journal of the Royal Statistical Society: Series A (Statistics in Society)*
 
 **Date:** 26 March 2026

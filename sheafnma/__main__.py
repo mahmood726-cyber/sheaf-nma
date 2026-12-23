@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 from . import __version__
+from .adjusted import adjusted_inconsistency
 from .comparators import bucher_loop_closure, design_by_treatment_chi2
 from .core import edge_residuals, gii
 from .inference import gii_permutation_test
@@ -103,7 +104,22 @@ def _print_human(res: dict) -> None:
         mark = "  <-- FLAGGED" if e["flagged"] else ""
         print(f"    {e['treat1']:>4} vs {e['treat2']:<4}  "
               f"r={e['residual']:+8.4f}{mark}")
-    print(f"  {res['n_flagged']} edge(s) flagged as localized inconsistency.")
+    print(f"  {res['n_flagged']} edge(s) flagged.")
+    print("  These flags ignore heterogeneity, which alone can produce them. Use --adjusted.")
+
+
+def _adjusted_text(r: dict) -> str:
+    num = lambda x: "not estimable" if x is None else f"{x:.4g}"
+    lines = [f"SheafNMA v{__version__} (corrected tests)",
+             f"  studies={r['n_studies']}  designs={r['n_designs']}  tau^2 within designs={num(r['tau2_within'])}",
+             f"  global: Q={num(r['q_inconsistency'])} df={r['df_inconsistency']},{r['df_heterogeneity']} "
+             f"p={num(r['p_global'])}"]
+    if r["excluded_studies"]:
+        lines.append(f"  left out (incomplete multi-arm): {', '.join(r['excluded_studies'])}")
+    for c in sorted(r["contrasts"], key=lambda c: c["p"]):
+        lines.append(f"    {c['treat1']} vs {c['treat2']} [{c['design']}]  p={c['p']:.4g}  "
+                     f"adjusted p={c['p_adjusted']:.4g}{'  <-- FLAGGED' if c['flagged'] else ''}")
+    return "\n".join(lines + [f"  {r['n_flagged']} contrast(s) flagged."])
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -121,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="run an N-permutation GII test (0 = skip, default)")
     ap.add_argument("--seed", type=int, default=42,
                     help="permutation-test RNG seed (default 42)")
+    ap.add_argument("--adjusted", action="store_true",
+                    help="tests corrected for heterogeneity, multi-arm trials and multiple testing")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
     ap.add_argument("--version", action="version",
                     version=f"sheafnma {__version__}")
@@ -134,6 +152,16 @@ def main(argv: list[str] | None = None) -> int:
             print(f"error: no such file: {path}", file=sys.stderr)
             return 2
         network = load_csv(path)
+
+    if args.adjusted:
+        try:
+            validate_network(network)
+            res = adjusted_inconsistency(network)
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
+        print(json.dumps(res, indent=2) if args.json else _adjusted_text(res))
+        return 0
 
     try:
         res = analyze(network, args.threshold, args.permute, args.seed)
